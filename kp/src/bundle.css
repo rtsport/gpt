@@ -1,0 +1,117 @@
+/* Aray Led B2B — стили компонентов. Минимализм: белый лист, волосяные линии, цвет только в логотипе. Значения — из tokens.css. */
+.al { font-family: var(--font-text); color: var(--ink); background: var(--bg); }
+.al *, .al *::before, .al *::after { box-sizing: border-box; }
+.al a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+.al :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.al .muted { color: var(--ink-muted); }
+
+/* Logo — единственное цветное пятно; всегда на подложке logo-plate */
+.al-logo { display: inline-block; background: var(--logo-plate); padding: var(--space-4); line-height: 0; }
+.al-logo img { display: block; height: auto; }
+.al-logo--flush { padding: 0; }
+[data-theme="dark"] .al-logo--flush { padding: var(--space-2) var(--space-3); }
+
+/* PageFooter — колонтитул: волосяная линия и строка caption */
+.al-foot { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); border-top: 1px solid var(--line); padding-top: var(--space-2); color: var(--ink-muted); }
+
+/* Мозаика — плитки белых оттенков mist */
+.al-mosaic { display: block; flex: none; }
+.al-mosaic .t1 { fill: var(--mist-100); }
+.al-mosaic .t2 { fill: var(--mist-200); }
+.al-mosaic .t3 { fill: var(--mist-300); }
+.al-mosaic .t4 { fill: var(--mist-400); }
+.al-mosaic .t5 { fill: var(--mist-500); }
+
+/* MosaicHeader — шапка КП и прайса */
+.al-mhead { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-6); }
+.al-mhead__side { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); }
+.al-mhead__contacts { display: flex; flex-direction: column; align-items: flex-end; color: var(--ink-muted); }
+
+/* QuoteMeta — номер, дата, получатель */
+.al-meta__top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); color: var(--ink-muted); }
+.al-meta h1 { margin: var(--space-4) 0 var(--space-2); }
+.al-meta__lead { margin: 0 0 var(--space-8); color: var(--ink-muted); }
+.al-meta__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-6); margin: 0; border-top: 1px solid var(--line); padding-top: var(--space-4); }
+.al-meta__grid dt { color: var(--ink-muted); margin-bottom: var(--space-2); }
+.al-meta__grid dd { margin: 0; }
+.al-meta__grid dd + dd { color: var(--ink-muted); }
+
+/* QuoteTable — таблица позиций без заливок */
+.al-qt { width: 100%; border-collapse: collapse; }
+.al-qt th { color: var(--ink-muted); text-align: left; padding: 0 var(--space-3) var(--space-2); vertical-align: bottom; border-bottom: 1px solid var(--line-strong); font-weight: 500; }
+.al-qt td { padding: var(--space-3); border-bottom: 1px solid var(--line); vertical-align: top; }
+.al-qt th:first-child, .al-qt td:first-child { padding-left: 0; }
+.al-qt th:last-child, .al-qt td:last-child { padding-right: 0; }
+.al-qt .n { text-align: right; white-space: nowrap; }
+.al-qt .c { text-align: center; }
+.al-qt__no { color: var(--ink-muted); }
+.al-qt__name { font-weight: 600; }
+.al-qt__ph { width: 72px; height: 56px; background: var(--surface); color: var(--ink-muted); display: flex; align-items: center; justify-content: center; }
+.al-qt__img { width: 72px; height: 56px; object-fit: contain; display: block; }
+.al-qt tfoot td { border-bottom: 0; border-top: 1px solid var(--line-strong); padding-top: var(--space-4); vertical-align: baseline; }
+.al-qt tfoot .al-qt__label { text-align: right; color: var(--ink-muted); }
+
+/* SpecList — «параметр — значение» */
+.al-spec { margin: 0; display: grid; grid-template-columns: max-content 1fr; column-gap: var(--space-3); row-gap: 2px; }
+.al-spec dt, .al-spec dd { margin: 0; }
+.al-spec dt { color: var(--ink-muted); }
+
+/* StatusBadge — точка и слово, без плашки */
+.al-badge { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; color: var(--ink); }
+.al-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; flex: none; }
+.al-badge--info::before { background: var(--status-info); }
+.al-badge--order::before { border: 1.5px solid var(--status-order); }
+.al-badge--danger::before { background: var(--danger); }
+.al-badge--danger { color: var(--danger); }
+
+/* QuoteTerms — четыре условия в линию */
+.al-terms { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-6); border-top: 1px solid var(--line); padding-top: var(--space-4); }
+.al-terms__k { color: var(--ink-muted); margin-bottom: var(--space-2); }
+.al-terms__v { margin: 0 0 2px; }
+.al-terms__d { color: var(--ink-muted); margin: 0; }
+
+/* SignatureBlock — подпись и место печати */
+.al-sign { display: grid; grid-template-columns: 1.3fr 1fr 1fr; align-items: end; gap: var(--space-6); }
+.al-sign__kg { color: var(--ink-muted); }
+.al-sign__field { position: relative; border-bottom: 1px solid var(--line-strong); height: 64px; }
+.al-sign__mp { position: absolute; left: 50%; top: -16px; width: 92px; height: 92px; margin-left: -46px; border: 1px dashed var(--line-strong); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--ink-muted); }
+.al-sign__hint { color: var(--ink-muted); margin-top: var(--space-1); }
+
+/* KpiFigure — крупная цифра */
+.al-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-8); }
+.al-kpi { border-top: 1px solid var(--line); padding-top: var(--space-4); }
+.al-kpi__u { color: var(--ink-muted); }
+.al-kpi__l { color: var(--ink-muted); margin-top: var(--space-2); }
+
+/* CaseCard — кейс */
+.al-case { display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--space-8); }
+.al-case__ph { background: var(--surface); aspect-ratio: 16 / 9; display: flex; align-items: flex-end; padding: var(--space-4); color: var(--ink-muted); }
+.al-case__body { padding-top: var(--space-2); }
+.al-case__body .overline { color: var(--ink-muted); }
+.al-case__body h3 { margin: var(--space-2) 0 var(--space-4); }
+
+/* SlideCover — обложка 16:9 */
+.al-slide { position: relative; width: 960px; height: 540px; background: var(--bg); overflow: hidden; }
+.al-slide .al-mosaic { position: absolute; left: 0; top: 0; }
+.al-slide__logo { position: absolute; right: var(--space-12); top: var(--space-8); }
+.al-slide__text { position: absolute; left: var(--space-12); bottom: 112px; max-width: 640px; }
+.al-slide__text .overline { color: var(--ink-muted); }
+.al-slide__text h1 { margin: var(--space-3) 0 var(--space-3); }
+.al-slide__text p { margin: 0; color: var(--ink-muted); }
+.al-slide__foot { position: absolute; left: var(--space-12); right: var(--space-12); bottom: var(--space-8); }
+
+/* EmailSignature */
+.al-mail { display: flex; gap: var(--space-8); align-items: flex-start; }
+.al-mail__name { margin: 0; }
+.al-mail__role { color: var(--ink-muted); margin: 0 0 var(--space-3); }
+.al-mail__c { margin: 0; color: var(--ink-muted); }
+.al-mail__text { border-right: 1px solid var(--line); padding-right: var(--space-8); }
+
+/* BusinessCard — 90 × 50 мм, всегда светлая тема */
+.al-cards { display: flex; gap: var(--space-6); flex-wrap: wrap; }
+.al-card { position: relative; width: 360px; height: 200px; background: var(--bg); color: var(--ink); overflow: hidden; outline: 1px solid var(--line); }
+.al-card .al-mosaic { position: absolute; left: 0; top: 0; }
+.al-card__logo { position: absolute; right: var(--space-6); bottom: var(--space-6); }
+.al-card__back { padding: var(--space-6); display: flex; flex-direction: column; height: 100%; }
+.al-card__back .h3 { margin: 0; }
+.al-card__c { margin-top: auto; color: var(--ink-muted); }

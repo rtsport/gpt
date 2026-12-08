@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ru" data-theme="light"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Генератор КП и прайс-листов — Aray Led</title>
+<style>
+/*FONTS*/
+/*TOKENS*/
+/*BUNDLE*/
+/* ---------- документ А4 ---------- */
+html, body { margin: 0; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family: var(--font-text); color: var(--ink); }
+.al { background: transparent; }
+.h1 { font-size: 21pt; line-height: 1.2; }
+.h3 { font-size: 10.5pt; line-height: 1.3; }
+.lead { font-size: 11.5pt; line-height: 1.45; }
+.body, .body-strong { font-size: 9.5pt; line-height: 1.45; }
+.table, .num, .num-strong { font-size: 8.2pt; line-height: 1.38; }
+.th, .overline { font-size: 6.6pt; line-height: 1.3; }
+.caption { font-size: 7.5pt; line-height: 1.4; }
+.num-total { font-size: 18pt; line-height: 1.15; }
+.al-mhead { height: 20mm; }
+.al-mhead svg { width: 90mm; height: 20mm; }
+.al-mhead .al-logo img { width: 46mm; }
+.al-mhead__contacts { margin-top: 1.5mm; }
+.al-meta { margin-top: 13mm; }
+.al-meta h1 { margin: 4mm 0 1.5mm; }
+.al-meta__lead { margin-bottom: 8mm; }
+.al-meta__grid { padding-top: 4mm; gap: 6mm; }
+.al-meta__grid dt { margin-bottom: 1.5mm; }
+.al-qt { margin-top: 11mm; table-layout: fixed; }
+.al-qt th { padding: 0 2.2mm 2mm; }
+.al-qt td { padding: 2.6mm 2.2mm; }
+.al-qt tr { break-inside: avoid; }
+.al-qt thead { display: table-header-group; }
+.al-qt td.ph { padding-top: 2mm; padding-bottom: 2mm; }
+.al-qt__img { width: 19mm; height: 14mm; }
+.al-qt__st { margin-top: .6mm; }
+.al-spec { column-gap: 2.5mm; row-gap: .3mm; }
+.al-total { display: flex; justify-content: flex-end; align-items: baseline; gap: 6mm; border-top: 0.75pt solid var(--line-strong); margin-top: -0.75pt; padding-top: 4mm; }
+.al-total .th { color: var(--ink-muted); }
+.after { break-inside: avoid; }
+.nw { white-space: nowrap; }
+.note { color: var(--ink-muted); margin: 2.5mm 0 0; }
+.note.r { text-align: right; }
+.al-terms { margin-top: 11mm; gap: 6mm; padding-top: 4mm; }
+.al-terms__k { margin-bottom: 1.5mm; }
+.al-sign { margin-top: 16mm; gap: 6mm; }
+.al-sign__field { height: 16mm; }
+.al-sign__mp { width: 24mm; height: 24mm; margin-left: -12mm; top: -5mm; }
+/* прайс-лист */
+.pl .al-qt { margin-top: 9mm; }
+.pl .al-qt th { padding: 0 2mm 2mm; white-space: nowrap; }
+.pl .al-qt th.n { white-space: normal; }
+.pl .al-qt th:first-child, .pl .al-qt td:first-child { padding-left: 0; }
+.pl .al-qt th:last-child, .pl .al-qt td:last-child { padding-right: 0; }
+.pl .al-qt td { padding: 2mm; }
+.pl .al-qt tr.grp { break-after: avoid; }
+.pl .al-qt tr.grp td { padding: 5.5mm 0 1.8mm; border-bottom: 0.75pt solid var(--line-strong); }
+.pl .al-qt tbody:first-of-type tr.grp td { padding-top: 4mm; }
+.pl .al-spec { column-gap: 2.2mm; }
+.al-badge::before { width: 5px; height: 5px; }
+.al-qt td .al-badge { display: flex; line-height: 1.38; }
+.st-d { margin: .4mm 0 0 calc(5px + var(--space-2)); }
+.legend { display: flex; flex-wrap: wrap; gap: 2mm 6mm; align-items: center; margin-top: 4mm; color: var(--ink-muted); }
+.legend .al-badge { color: var(--ink-muted); }
+.pl .al-terms { margin-top: 10mm; }
+
+/* ---------- экран: панель и лист ---------- */
+.bar { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px; background: #FFFFFF; border-bottom: 1px solid var(--line); font-size: 13px; }
+.bar__t { font-family: var(--font-display); font-weight: 600; font-size: 15px; margin-right: 12px; }
+.bar__sp { flex: 1; }
+.btn { font: 500 13px/1 var(--font-text); padding: 9px 14px; border-radius: var(--radius-md); border: 1px solid var(--line-strong); background: #FFFFFF; color: var(--ink); cursor: pointer; }
+.btn:hover { background: var(--surface-strong); }
+.btn--p { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+.btn--p:hover { background: #3A3A42; }
+.btn:focus-visible, textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.panel { max-width: 210mm; margin: 16px auto 0; background: #FFFFFF; border: 1px solid var(--line); padding: 16px; box-sizing: border-box; }
+.panel[hidden] { display: none; }
+.panel p { margin: 0 0 8px; font-size: 13px; color: var(--ink-muted); }
+.panel textarea { width: 100%; box-sizing: border-box; height: 220px; font: 12px/1.45 ui-monospace, Consolas, monospace; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 10px; resize: vertical; }
+.panel__row { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+.err { color: var(--danger); font-size: 13px; }
+.chk { max-width: 210mm; margin: 10px auto 0; padding: 10px 14px; box-sizing: border-box; background: #FFFFFF; border-left: 3px solid var(--danger); font-size: 13px; }
+.chk.okc { border-left-color: var(--status-info); color: var(--ink-muted); }
+.chk ul { margin: 6px 0 0; padding-left: 18px; }
+.chk[hidden] { display: none; }
+.ok { color: var(--ink-muted); font-size: 13px; }
+.hint { max-width: 210mm; margin: 10px auto 0; font-size: 12px; color: var(--ink-muted); padding: 0 2px; box-sizing: border-box; }
+.sheet { width: 210mm; min-height: 297mm; margin: 12px auto 40px; padding: 14mm 17mm 10mm; background: #FFFFFF; box-sizing: border-box; box-shadow: 0 0 0 1px var(--line); display: flex; flex-direction: column; }
+.sheet > main { flex: 1; outline: none; }
+.foot-prev { display: flex; justify-content: space-between; gap: 16px; border-top: 0.6pt solid var(--line); padding-top: 3mm; margin-top: 12mm; color: var(--ink-muted); }
+.ph-add { width: 19mm; height: 14mm; border: 1px dashed var(--line-strong); color: var(--ink-muted); display: flex; align-items: center; justify-content: center; font-size: 7.5pt; cursor: pointer; text-align: center; line-height: 1.2; }
+.ph-add:hover, td.ph.drag .ph-add { background: var(--surface); }
+td.ph img { cursor: pointer; }
+@media screen { body { background: var(--mist-300); } }
+@media screen and (max-width: 860px) { .sheet { width: auto; min-height: 0; margin: 8px; padding: 16px; } }
+@media print {
+  .ui, .ph-add, .foot-prev { display: none !important; }
+  body { background: #FFFFFF; }
+  .sheet { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; display: block; }
+}
+</style>
+<style id="pagestyle"></style>
+</head>
+<body>
+<div class="bar ui">
+  <span class="bar__t">Aray Led · генератор КП и прайс-листов</span>
+  <button class="btn" id="bData">Вставить данные</button>
+  <button class="btn" id="bKp">Образец КП</button>
+  <button class="btn" id="bPrice">Образец прайса</button>
+  <span class="bar__sp"></span>
+  <button class="btn btn--p" id="bPrint">Сохранить PDF</button>
+</div>
+<section class="panel ui" id="panel">
+  <p>Вставьте блок данных, который выдал Claude (он начинается с <b>{</b>), и нажмите «Сформировать». Суммы и «Итого» генератор считает сам.</p>
+  <textarea id="src" spellcheck="false" placeholder='{ "doc": "kp", "number": "AL-2026-015", ... }'></textarea>
+  <div class="panel__row">
+    <button class="btn btn--p" id="bBuild">Сформировать</button>
+    <button class="btn" id="bClose">Скрыть</button>
+    <span id="msg"></span>
+  </div>
+</section>
+<div class="hint ui">Фото: нажмите на ячейку «+ фото» или перетащите в неё картинку. Мелкие правки текста — щёлкните по тексту в документе (вставляется только обычный текст, оформление из Word не переносится). PDF: «Сохранить PDF» → принтер «Сохранить как PDF», колонтитулы выключить.</div>
+<div class="chk ui" id="chk" hidden></div>
+<div class="sheet"><main class="al" id="doc" contenteditable="true" spellcheck="false"></main>
+<div class="foot-prev caption ui"><span id="fl"></span><span id="fr"></span></div></div>
+<input type="file" id="file" accept="image/*" hidden>
+<script>
+const LOGO = "/*LOGO*/";
+const CO = { legal: 'ОсОО «Арай Лэд»', city: 'Бишкек', phone: '+996 709 22 80 10', mail: 'ledekranbishkek@gmail.com' };
+const SIGNER = { title: 'Директор ОсОО «Арай Лэд»', title_kg: '«Арай Лэд» ЖЧКнын директору', name: 'У. Т. Абдылдаев' };
+const SAMPLE_KP = /*SAMPLE_KP*/;
+const SAMPLE_PRICE = /*SAMPLE_PRICE*/;
+const MOS = [[0,0,4,2,5],[4,0,3,1,3],[7,0,2,1,4],[9,0,3,1,2],[13,0,2,1,3],[17,0,1,1,2],[4,1,2,2,2],[6,1,3,1,1],[0,2,2,2,3],[2,2,2,1,4],[2,3,4,1,1],[9,1,2,1,3]];
+const FOOT = 'font-family: "Golos Text"; font-size: 7.5pt; color: #5F6670; vertical-align: top; padding-top: 3mm; border-top: 0.6pt solid #E9EDF1;';
+const $ = id => document.getElementById(id);
+let data = null, photos = {}, pickRow = null;
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const cssq = s => String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+const num = v => { if (typeof v === 'number') return v; const n = parseFloat(String(v == null ? '' : v).replace(/\s/g, '').replace(',', '.')); return isNaN(n) ? 0 : n; };
+const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const fq = q => Number.isInteger(q) ? String(q) : String(+q.toFixed(3)).replace('.', ',');
+const nw = s => esc(s).replace(/([A-Za-z0-9][\w.\/+]*-[\w.\/+-]+)/g, '<span class="nw">$1</span>');
+const pair = (x, i) => Array.isArray(x) ? x : (x && typeof x === 'object' ? [x.k || x.label || x.name || Object.keys(x)[0], x.v || x.value || Object.values(x)[0]] : [x, '']);
+const spec = items => { if (items && !Array.isArray(items) && typeof items === 'object') items = Object.entries(items); return (items && items.length) ? '<dl class="al-spec table">' + items.map(pair).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('') + '</dl>' : ''; };
+const stockOf = s => { s = String(s || '').toLowerCase().trim(); if (!s) return ''; if (s === 'in' || s.startsWith('в нал') || s.startsWith('есть')) return 'in'; if (s === 'out' || s.startsWith('нет')) return 'out'; if (s === 'order' || s.includes('заказ')) return 'order'; return ''; };
+const term = t => Array.isArray(t) ? { k: t[0], v: t[1], d: t[2] } : { k: t.label || t.k || t.name, v: t.value || t.v, d: t.note || t.d || t.detail };
+const mosaic = () => '<svg class="al-mosaic" viewBox="0 0 18 4" preserveAspectRatio="xMinYMin meet" aria-hidden="true">' + MOS.map(([x, y, w, h, c]) => `<rect class="t${c}" x="${x}" y="${y}" width="${w}" height="${h}"/>`).join('') + '</svg>';
+const header = () => `<header class="al-mhead" contenteditable="false">${mosaic()}<div class="al-mhead__side"><span class="al-logo al-logo--flush"><img src="${LOGO}" alt="Aray Led"></span><div class="al-mhead__contacts caption"><span>${CO.phone}</span><span>${CO.mail}</span></div></div></header>`;
+const termsBlock = (terms, def) => { const t = (terms && terms.length ? terms : def).slice(0, 4).map(term); return '<div class="al-terms">' + t.map(x => `<div><div class="th al-terms__k">${esc(String(x.k || '').toUpperCase())}</div><p class="body-strong al-terms__v">${esc(x.v)}</p><p class="caption al-terms__d">${esc(x.d)}</p></div>`).join('') + '</div>'; };
+
+function parse(txt) {
+  let t = String(txt || '').trim();
+  const a = t.indexOf('{'), b = t.lastIndexOf('}');
+  if (a < 0 || b < a) throw new Error('не найден блок данных — он должен начинаться с { и заканчиваться }');
+  t = t.slice(a, b + 1).replace(/[“”„]/g, '"');
+  try { return JSON.parse(t); } catch (e) {
+    try { return JSON.parse(t.replace(/,\s*([}\]])/g, '$1')); } catch (e2) { throw new Error('блок данных повреждён (' + e.message + '). Скопируйте его из Claude целиком, кнопкой «Copy»'); }
+  }
+}
+
+function kp(d) {
+  const it = (d.items || d.positions || []);
+  const showPh = d.photos !== false;
+  let total = 0;
+  const rows = it.map((x, i) => {
+    const q = num(x.qty == null ? 1 : x.qty), p = num(x.price), s = Math.round(q * p); total += s;
+    const st = stockOf(x.stock), lead = x.lead || x.lead_time || '';
+    let stl = st === 'in' ? 'В наличии' : st === 'order' ? 'Под заказ' + (lead ? ' · ' + lead : '') : st === 'out' ? 'Нет в наличии' + (lead ? ' · поставка ' + lead : '') : (lead ? 'Срок поставки: ' + lead : '');
+    const src = photos[i] || x.photo || '';
+    const ph = showPh ? `<td class="ph" contenteditable="false" data-i="${i}">${src ? `<img class="al-qt__img" src="${esc(src)}" alt="" title="Нажмите, чтобы заменить фото">` : '<div class="ph-add">+ фото</div>'}</td>` : '';
+    const unit = x.unit && !/^шт\.?$/i.test(x.unit) ? ' ' + esc(x.unit) : '';
+    const priceCell = p ? fmt(p) : '—', sumCell = p ? fmt(s) : 'входит';
+    return `<tr><td class="num al-qt__no">${i + 1}</td><td class="table"><div class="al-qt__name">${nw(x.name)}</div>${stl ? `<div class="caption muted al-qt__st">${esc(stl)}</div>` : ''}</td>${ph}<td>${spec(x.specs)}</td><td class="num n">${fq(q)}${unit}</td><td class="num n">${priceCell}</td><td class="num-strong n">${sumCell}</td></tr>`;
+  }).join('');
+  const sg = Object.assign({}, SIGNER, d.signer || {});
+  const vat = d.vat ? ', ' + d.vat : '';
+  const cols = `<col style="width:6mm"><col style="width:${showPh ? 36 : 46}mm">${showPh ? '<col style="width:21mm">' : ''}<col><col style="width:13mm"><col style="width:19mm"><col style="width:20mm">`;
+  const c = d.client || {}, o = d.object || {}, m = d.manager || {};
+  return {
+    html: `${header()}
+<section class="al-meta"><div class="al-meta__top"><span class="overline">КП № ${esc(d.number || 'AL-____-___')}</span><span class="caption">${esc(d.date || '')}${d.valid_until ? ' · действительно до ' + esc(d.valid_until) : ''}</span></div>
+<h1 class="h1">${esc(d.title || 'Коммерческое предложение')}</h1>
+<p class="lead al-meta__lead">${esc(d.subject || '')}</p>
+<dl class="al-meta__grid"><div><dt class="th">КОМУ</dt><dd class="body-strong">${esc(c.org || 'Наименование организации')}</dd><dd class="caption">${esc(c.person || '')}</dd></div>
+<div><dt class="th">ОБЪЕКТ</dt><dd class="body-strong">${esc(o.name || '')}</dd><dd class="caption">${esc(o.address || '')}</dd></div>
+<div><dt class="th">МЕНЕДЖЕР</dt><dd class="body-strong">${esc(m.name || '')}</dd><dd class="caption">${esc(m.phone || CO.phone)}</dd></div></dl></section>
+<table class="al-qt"><colgroup>${cols}</colgroup><thead><tr><th class="th">№</th><th class="th">НАИМЕНОВАНИЕ</th>${showPh ? '<th class="th">ФОТО</th>' : ''}<th class="th">ХАРАКТЕРИСТИКИ</th><th class="th n">КОЛ-ВО</th><th class="th n">ЦЕНА, СОМ</th><th class="th n">СУММА, СОМ</th></tr></thead><tbody>${rows}</tbody></table>
+<div class="after"><div class="al-total"><span class="th">ИТОГО, СОМ</span><span class="num-total">${fmt(total)}</span></div>
+<p class="caption note r">Цены в сомах${esc(vat)}${d.valid_until ? ', действительны до ' + esc(d.valid_until) : ''}.${d.note ? ' ' + esc(d.note) : ''}</p>
+${termsBlock(d.terms, [['Оплата', '50 % предоплата', 'остаток — после монтажа'], ['Поставка', '', ''], ['Монтаж', '', ''], ['Гарантия', '12 месяцев', 'сервис Aray Led']])}
+<div class="al-sign"><div><div class="body">${esc(sg.title)}</div><div class="caption al-sign__kg">${esc(sg.title_kg)}</div></div>
+<div><div class="al-sign__field"><span class="al-sign__mp caption">М. П.</span></div><div class="caption al-sign__hint">подпись</div></div>
+<div><div class="body-strong">${esc(sg.name)}</div><div class="caption al-sign__hint">расшифровка</div></div></div></div>`,
+    fl: `${CO.legal} · ${CO.city} · ${CO.phone} · ${CO.mail}`,
+    fr: `КП № ${d.number || ''}`,
+    total, n: it.length
+  };
+}
+
+function price(d) {
+  const badge = (st, lead) => {
+    const k = stockOf(st);
+    if (k === 'in') return '<span class="al-badge al-badge--info table">В наличии</span>';
+    if (k === 'out') return '<span class="al-badge al-badge--danger table">Нет в наличии</span>' + (lead ? `<div class="caption muted st-d">поставка ${esc(lead)}</div>` : '');
+    if (k === 'order') return '<span class="al-badge al-badge--order table">Под заказ</span>' + (lead ? `<div class="caption muted st-d">срок ${esc(lead)}</div>` : '');
+    return esc(st || '');
+  };
+  let n = 0;
+  const bodies = (d.groups || []).map(g => {
+    const rows = (g.items || []).map(x => {
+      n++;
+      const rrp = num(x.rrp), pp = num(x.partner_price);
+      return `<tr><td class="num al-qt__no">${esc(x.sku || '')}</td><td><div class="table al-qt__name nw">${esc(x.model || '')}</div><div class="caption muted">${esc(x.kind || '')}</div></td><td>${spec(x.specs)}</td><td class="table c">${esc(x.unit || 'шт.')}</td><td>${badge(x.stock, x.lead || x.lead_time)}</td><td class="num-strong n">${pp ? fmt(pp) : '—'}</td><td class="num n">${rrp ? fmt(rrp) : '—'}</td></tr>`;
+    }).join('');
+    return `<tbody><tr class="grp"><td colspan="7"><span class="h3">${esc(g.name || '')}</span></td></tr>${rows}</tbody>`;
+  }).join('');
+  const p = d.partner || {}, pr = d.prices || {}, m = d.manager || {};
+  return {
+    html: `${header()}
+<section class="al-meta"><div class="al-meta__top"><span class="overline">АКТУАЛЕН НА ${esc(d.date || '')}</span><span class="caption">${d.valid_until ? 'действует до ' + esc(d.valid_until) : ''}</span></div>
+<h1 class="h1">${esc(d.title || 'Прайс-лист для партнёров')}</h1>
+<p class="lead al-meta__lead">${esc(d.subject || '')}</p>
+<dl class="al-meta__grid"><div><dt class="th">ПАРТНЁР</dt><dd class="body-strong">${esc(p.org || 'Наименование организации')}</dd><dd class="caption">${esc(p.contract || '')}</dd></div>
+<div><dt class="th">ЦЕНЫ</dt><dd class="body-strong">${esc(pr.value || 'в сомах')}</dd><dd class="caption">${esc(pr.note || 'РРЦ — цена для конечного клиента')}</dd></div>
+<div><dt class="th">МЕНЕДЖЕР</dt><dd class="body-strong">${esc(m.name || '')}</dd><dd class="caption">${esc(m.phone || CO.phone)}</dd></div></dl></section>
+<table class="al-qt"><colgroup><col style="width:14mm"><col style="width:36mm"><col><col style="width:11mm"><col style="width:26mm"><col style="width:22mm"><col style="width:17mm"></colgroup>
+<thead><tr><th class="th">АРТИКУЛ</th><th class="th">МОДЕЛЬ</th><th class="th">ХАРАКТЕРИСТИКИ</th><th class="th c">ЕД.</th><th class="th">НАЛИЧИЕ</th><th class="th n">ЦЕНА ПАРТНЁРА, СОМ</th><th class="th n">РРЦ, СОМ</th></tr></thead>${bodies}</table>
+<div class="after"><div class="legend caption"><span class="al-badge al-badge--info">В наличии — склад в Бишкеке</span><span class="al-badge al-badge--order">Под заказ — срок в строке</span><span class="al-badge al-badge--danger">Нет в наличии</span></div>
+${d.note ? `<p class="caption note">${esc(d.note)}</p>` : ''}
+${termsBlock(d.terms, [['Оплата', '100 % предоплата', ''], ['Отгрузка', '1–3 рабочих дня', 'со склада в Бишкеке'], ['Скидка партнёра', '', ''], ['Гарантия', '12 месяцев', 'сервис Aray Led']])}</div>`,
+    fl: `${CO.legal} · Для партнёров, не для передачи конечному клиенту`,
+    fr: `Прайс-лист от ${d.date || ''}`,
+    n
+  };
+}
+
+const SERVICE = /монтаж|доставк|коммутац|работ|настройк|обучени|услуг|проектир/i;
+function check(d, isPrice) {
+  const w = [], reDate = /^\d{2}\.\d{2}\.\d{4}$/;
+  if (!isPrice && !/^AL-\d{4}-\d{3}$/.test(d.number || '')) w.push('Номер КП — нужен формат AL-ГГГГ-NNN');
+  if (!reDate.test(d.date || '')) w.push('Дата — нужен формат ДД.ММ.ГГГГ');
+  if (!reDate.test(d.valid_until || '')) w.push('Срок действия — нужен формат ДД.ММ.ГГГГ');
+  if (!(d.manager && d.manager.name) || /Имя Фамилия/.test(d.manager.name)) w.push('Не указан менеджер');
+  if (!isPrice) {
+    const c = d.client || {};
+    if (!c.org || /Наименование/.test(c.org)) w.push('Не указана организация клиента');
+    if (!c.person || /ФИО/.test(c.person)) w.push('Не указано контактное лицо клиента');
+    if (!d.vat) w.push('Не указано, цены с НДС или без');
+    const it = d.items || [];
+    if (!it.length) w.push('Нет позиций');
+    it.forEach((x, i) => {
+      const n = 'Позиция ' + (i + 1) + ' (' + (x.name || 'без названия') + ')', st = stockOf(x.stock);
+      if (x.price == null || x.price === '') w.push(n + ': нет цены');
+      if (x.qty == null || x.qty === '') w.push(n + ': нет количества');
+      if (!SERVICE.test(x.name || '') && !st) w.push(n + ': не указано наличие');
+      if ((st === 'order' || st === 'out') && !(x.lead || x.lead_time)) w.push(n + ': нет срока поставки');
+      if (x.specs && x.specs.length > 4) w.push(n + ': больше 4 характеристик');
+      const prev = it[i - 1];
+      if (prev && x.specs && x.specs.length && JSON.stringify(x.specs) === JSON.stringify(prev.specs)) w.push(n + ': характеристики совпадают с предыдущей позицией');
+    });
+    if (it.some(x => /LED[- ]?экран|светодиодн\S* экран|видеостен/i.test(x.name || '')) && !it.some(x => /каркас/i.test(JSON.stringify(x)))) w.push('LED-экран: не указан каркас (отдельная строка или «входит»)');
+  } else {
+    const p = d.partner || {};
+    if (!p.org || /Наименование/.test(p.org)) w.push('Не указан партнёр');
+    (d.groups || []).forEach(g => (g.items || []).forEach(x => {
+      const n = (x.sku || x.model || 'позиция') + ': ', st = stockOf(x.stock);
+      if (!num(x.partner_price) || !num(x.rrp)) w.push(n + 'нет цены партнёра или РРЦ');
+      if (!st) w.push(n + 'не указано наличие');
+      if ((st === 'order' || st === 'out') && !(x.lead || x.lead_time)) w.push(n + 'нет срока поставки');
+    }));
+  }
+  const t = (d.terms || []).map(term);
+  if (t.length !== 4 || t.some(x => !x.k || !x.v)) w.push('Условия: нужно ровно 4 пункта, у каждого заполнено значение');
+  return w;
+}
+function showCheck(w) {
+  const b = $('chk'); b.hidden = false;
+  b.className = 'chk ui' + (w.length ? '' : ' okc');
+  b.innerHTML = w.length ? `<b>Проверка по стандарту: ${w.length} замеч.</b> В PDF не попадает.<ul>${w.map(x => '<li>' + esc(x) + '</li>').join('')}</ul>` : 'Проверка по стандарту: замечаний нет.';
+}
+
+function render(d) {
+  data = d;
+  const isPrice = d.doc === 'price' || (!d.items && d.groups);
+  const r = isPrice ? price(d) : kp(d);
+  const doc = $('doc');
+  doc.className = 'al' + (isPrice ? ' pl' : '');
+  doc.innerHTML = r.html;
+  showCheck(check(d, isPrice));
+  $('fl').textContent = r.fl;
+  $('fr').textContent = r.fr + ' · стр. 1 из N';
+  $('pagestyle').textContent = `@page { size: A4; margin: 14mm 17mm 20mm 17mm; @bottom-left { content: "${cssq(r.fl)}"; ${FOOT} } @bottom-right { content: "${cssq(r.fr)} · стр. " counter(page) " из " counter(pages); ${FOOT} } }`;
+  document.title = isPrice ? `Прайс-лист Aray Led от ${d.date || ''}` : `КП ${d.number || ''} Aray Led${d.client && d.client.org ? ' — ' + d.client.org : ''}`;
+  return r;
+}
+
+function build(fromText) {
+  const msg = $('msg');
+  try {
+    const d = parse(fromText);
+    photos = {};
+    const r = render(d);
+    try { localStorage.setItem('arayled-gen', JSON.stringify(d)); } catch (e) {}
+    msg.className = 'ok';
+    msg.textContent = r.total != null ? `Готово: ${r.n} поз., итого ${fmt(r.total)} сом.` : `Готово: ${r.n} поз.`;
+    return true;
+  } catch (e) { msg.className = 'err'; msg.textContent = 'Ошибка: ' + e.message; return false; }
+}
+
+function setPhoto(i, file) {
+  if (!file || !/^image\//.test(file.type)) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    photos[i] = rd.result;
+    const td = document.querySelector(`td.ph[data-i="${i}"]`);
+    if (td) td.innerHTML = `<img class="al-qt__img" src="${rd.result}" alt="" title="Нажмите, чтобы заменить фото">`;
+  };
+  rd.readAsDataURL(file);
+}
+document.addEventListener('click', e => {
+  const td = e.target.closest && e.target.closest('td.ph');
+  if (td && data) { pickRow = +td.dataset.i; $('file').value = ''; $('file').click(); }
+});
+$('file').addEventListener('change', e => { if (pickRow != null) setPhoto(pickRow, e.target.files[0]); });
+document.addEventListener('dragover', e => { const td = e.target.closest && e.target.closest('td.ph'); if (td) { e.preventDefault(); td.classList.add('drag'); } });
+document.addEventListener('dragleave', e => { const td = e.target.closest && e.target.closest('td.ph'); if (td) td.classList.remove('drag'); });
+document.addEventListener('drop', e => { const td = e.target.closest && e.target.closest('td.ph'); if (td) { e.preventDefault(); setPhoto(+td.dataset.i, e.dataTransfer.files[0]); } });
+
+$('doc').addEventListener('paste', e => { e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData('text/plain'); document.execCommand('insertText', false, t); });
+$('doc').addEventListener('drop', e => { if (!(e.target.closest && e.target.closest('td.ph'))) e.preventDefault(); });
+$('doc').addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && /^[biu]$/i.test(e.key)) e.preventDefault(); });
+$('bData').onclick = () => { $('panel').hidden = false; $('src').focus(); };
+$('bClose').onclick = () => { $('panel').hidden = true; };
+$('bBuild').onclick = () => { if (build($('src').value)) $('panel').hidden = true; };
+$('bKp').onclick = () => { $('src').value = JSON.stringify(SAMPLE_KP, null, 2); build($('src').value); };
+$('bPrice').onclick = () => { $('src').value = JSON.stringify(SAMPLE_PRICE, null, 2); build($('src').value); };
+$('bPrint').onclick = () => { if (document.activeElement) document.activeElement.blur(); window.print(); };
+
+(function init() {
+  let saved = null;
+  try { saved = localStorage.getItem('arayled-gen'); } catch (e) {}
+  if (saved) { $('src').value = JSON.stringify(JSON.parse(saved), null, 2); build($('src').value); $('panel').hidden = true; }
+  else { render(SAMPLE_KP); $('src').value = ''; }
+})();
+</script>
+</body></html>
